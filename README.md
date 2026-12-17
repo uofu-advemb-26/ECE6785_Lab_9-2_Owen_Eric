@@ -6,8 +6,7 @@
 - There is power.
 - The trains operate within a certain speed limit, such that they can't cross the distance between the sensor and the crossing before the elapsed time.
 - The motor for the arms works.
-- Only one input can happen at a time
-
+- ~Only one input can happen at a time~ This invariant is not safe as it is likely to happen.
 
 ## Varying invariants
  -  If there are two trains on the track, such that one train leaves triggering arms up while the other train remains on the tracks the system will be in an unsafe state.
@@ -17,9 +16,14 @@
 ### Owen's Train Crossing Diagram
 ![Owen's train diagram](owen_train_diagram.png)
 
+Possible unsafe outputs:
+- If a north train comes while the system is in the south timer state then an unsafe state will occur, since the south train can depart putting the system back into idle with the north train on the line.
 ### Eric's Train Crossing Diagram
 ![Eric's Train Diagram](eric_diagram.dot.png)
 
+Possible unsafe outputs:
+- While this was unintentional, the state machine will reach an unsafe condition if any train approaches, as it will enter the North_Alarm state when the north train aproaches and then imediately go back to the IDLE state when the timer goes off. Since the state transition is timer & !north_depart & !south_depart.
+- This diagram also doesn't account for a south train showing up at the same time as a north train.
 ## Prove It
 
 | number | arms_down | alarm_on | northbound_present | southbound_present | north_approach | south_approach | north_depart | south_depart | Timer   | safety_hazard |
